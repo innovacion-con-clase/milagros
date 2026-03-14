@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prédica Familiar: El Código del Milagro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --gold: #fbbf24;
+            --gold-dark: #d97706;
+            --gold-glow: rgba(251,191,36,0.4);
+            --bg-deep: #020617;
+            --bg-panel: rgba(15,23,42,0.8);
+            --bg-card: rgba(15,23,42,0.75);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-body: #cbd5e1;
+            --slide-w: 1280px;
+            --slide-h: 720px;
+            --transition-primary: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-deep);
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-main);
+            user-select: none;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ===== NEBULA BACKGROUND EFFECT ===== */
+        .nebula-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+        }
+        .nebula-blob {
+            position: absolute;
+            width: 800px; height: 800px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+            z-index: -1;
+            animation: nebulaMove 25s infinite alternate ease-in-out;
+        }
+        .blob-1 {
+            background: var(--gold-dark);
+            top: -200px; left: -200px;
+            animation-duration: 35s;
+        }
+        .blob-2 {
+            background: #1e40af;
+            bottom: -200px; right: -200px;
+            animation-duration: 45s;
+            animation-delay: -5s;
+        }
+        @keyframes nebulaMove {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20%, 15%) scale(1.1); }
+            100% { transform: translate(-10%, 25%) scale(0.9); }
+        }
+
+        /* ===== CANVAS DE PARTÍCULAS ===== */
+        #particleCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ===== WRAPPER ===== */
+        .presentation-wrapper {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== SLIDE BASE ===== */
+        .slide {
+            width: var(--slide-w);
+            height: var(--slide-h);
+            background-color: var(--bg-panel);
+            position: absolute;
+            display: none;
+            flex-direction: column;
+            padding: 55px 75px 120px 75px;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.04),
+                        0 40px 120px rgba(0,0,0,0.9),
+                        0 0 60px rgba(251,191,36,0.05);
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .slide.active {
+            display: flex;
+            z-index: 20;
+        }
+
+        /* Luz ambiental dorada a-la-Gebel */
+        .slide::before {
+            content: "";
+            position: absolute;
+            top: -30%; left: -20%; width: 140%; height: 160%;
+            background: radial-gradient(ellipse at 30% 40%, rgba(251,191,36,0.07) 0%, transparent 55%),
+                        radial-gradient(ellipse at 80% 70%, rgba(180,83,9,0.05) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slide > * { position: relative; z-index: 1; }
+
+        /* ===== ANIMACIONES DE TRANSICIÓN CINEMÁTICA ===== */
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px) scale(0.95); filter: blur(10px); }
+            to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-100px) scale(0.95); filter: blur(10px); }
+            to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+        }
+        @keyframes slideOut {
+            from { opacity: 1; transform: scale(1); filter: blur(0); }
+            to   { opacity: 0; transform: scale(1.05); filter: blur(15px); }
+        }
+
+        .slide.anim-right { animation: slideInRight 0.8s var(--transition-primary) both; }
+        .slide.anim-left  { animation: slideInLeft  0.8s var(--transition-primary) both; }
+        .slide.exit-animation { animation: slideOut 0.6s var(--transition-primary) both; }
+
+        /* ===== STAGGERED ENTRANCE ===== */
+        .slide.active .stagger-1 { animation: fadeUp 0.8s var(--transition-primary) 0.1s both; }
+        .slide.active .stagger-2 { animation: fadeUp 0.8s var(--transition-primary) 0.2s both; }
+        .slide.active .stagger-3 { animation: fadeUp 0.8s var(--transition-primary) 0.3s both; }
+        .slide.active .stagger-4 { animation: fadeUp 0.8s var(--transition-primary) 0.4s both; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== LOGO ===== */
+        .logo-branding {
+            position: absolute;
+            top: 35px; right: 35px;
+            height: 60px;
+            z-index: 100;
+            filter: drop-shadow(0 0 20px rgba(251,191,36,0.6));
+            pointer-events: none;
+            transition: filter 0.3s;
+        }
+
+        /* ===== TÍTULOS & SHIMMER ===== */
+        h1, h2 {
+            position: relative;
+            overflow: hidden;
+        }
+        .shimmer {
+            background: linear-gradient(90deg, var(--gold), #fff, var(--gold));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerEffect 4s linear infinite;
+        }
+        @keyframes shimmerEffect {
+            to { background-position: 200% center; }
+        }
+
+        h1 {
+            font-size: 82px;
+            font-weight: 900;
+            line-height: 0.88;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: -3px;
+            text-shadow: 0 0 80px rgba(251,191,36,0.3);
+        }
+
+        .slide-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 38px;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .slide-title::before {
+            content: "";
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        .slide-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(251,191,36,0.12);
+        }
+
+        p { font-size: 28px; line-height: 1.6; color: var(--text-body); }
+
+        /* ===== VERSÍCULO (TARJETA ILUMINADA) ===== */
+        .verse-card {
+            background: rgba(251,191,36,0.04);
+            border: 1px solid rgba(251,191,36,0.18);
+            border-left: 4px solid var(--gold);
+            border-radius: 0 14px 14px 0;
+            padding: 22px 26px;
+            margin-top: 22px;
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .verse-card::before {
+            content: "\f02d";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 20px; top: 18px;
+            font-size: 16px;
+            color: rgba(251,191,36,0.3);
+        }
+        .verse-card:hover { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.35); }
+        .verse-ref {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .verse-body {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 24px;
+            color: #e2e8f0;
+            line-height: 1.6;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.5s var(--transition-primary), opacity 0.5s var(--transition-primary), margin-top 0.3s;
+        }
+        .verse-body.open { 
+            max-height: 400px; 
+            opacity: 1; 
+            margin-top: 15px;
+        }
+
+        /* ===== MARCO IMAGEN (GLASS) ===== */
+        .image-frame {
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(251,191,36,0.2);
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+            background: #1e293b;
+            flex-shrink: 0;
+        }
+        .image-frame img, 
+        .image-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .image-frame.full-view {
+            background: #020617;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* El "Espejo Líquido" (Liquid Mirror) */
+        .image-frame.full-view::before {
+            content: "";
+            position: absolute;
+            inset: -50px;
+            background-image: var(--bg-url);
+            background-size: cover;
+            background-position: center;
+            filter: blur(40px) brightness(0.4) saturate(1.2);
+            z-index: 1;
+            transform: scale(1.1);
+        }
+        .image-frame.full-view img {
+            position: relative;
+            z-index: 2;
+            object-fit: contain;
+            width: auto; height: 100%;
+            max-width: 100%;
+            box-shadow: 0 30px 100px rgba(0,0,0,0.8), 
+                        0 0 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(251,191,36,0.15);
+        }
+        .image-frame::after {
+            content: "";
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(15,23,42,0.5) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* ===== LAYOUTS ===== */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 55px;
+            align-items: center;
+            flex: 1;
+        }
+        .two-column-r {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 55px;
+            align-items: center;
+            flex: 1;
+        }
+
+        /* ===== TILE CARDS ===== */
+        .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; flex: 1; }
+        .tile-card {
+            padding: 32px;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.05);
+            background: rgba(15,23,42,0.6);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        .tile-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+        }
+        .tile-card.danger::before { background: linear-gradient(90deg, transparent, #ef4444, transparent); }
+        .tile-card.success::before { background: linear-gradient(90deg, transparent, #22c55e, transparent); }
+        .tile-card h3 { font-size: 15px; letter-spacing: 3px; margin-bottom: 18px; font-weight: 700; }
+        .tile-card p { font-size: 22px; }
+
+        /* ===== NÚMERO GRANDE ===== */
+        .number-highlight {
+            font-size: 120px;
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1;
+            text-shadow: 0 0 60px rgba(251,191,36,0.4);
+            letter-spacing: -5px;
+        }
+        .number-sub {
+            font-size: 11px;
+            letter-spacing: 7px;
+            color: var(--gold);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 12px;
+        }
+
+        /* ===== TIMELINE ===== */
+        .timeline-wrap {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 20px;
+        }
+        .timeline-line-el {
+            position: absolute;
+            top: 31px; left: 10%; right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(251,191,36,0.3), rgba(251,191,36,0.3), transparent);
+            z-index: 0;
+        }
+        .timeline-step { text-align: center; flex: 1; z-index: 2; }
+        .timeline-dot {
+            width: 22px; height: 22px;
+            background: var(--bg-panel);
+            border: 2px solid rgba(251,191,36,0.4);
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            transition: all 0.4s;
+        }
+        .timeline-dot.active-dot {
+            background: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 24px var(--gold);
+        }
+        .timeline-label { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+        .timeline-label.active-label { color: var(--gold); }
+        .timeline-desc { font-size: 15px; color: var(--text-muted); padding: 0 8px; line-height: 1.4; }
+
+        /* ===== QUOTE BOX ===== */
+        .quote-box {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 44px;
+            line-height: 1.25;
+            color: var(--text-main);
+            text-align: center;
+            position: relative;
+            padding: 20px 60px;
+        }
+        .quote-box .big-quote {
+            position: absolute;
+            top: -30px; left: 15px;
+            font-size: 160px;
+            color: rgba(251,191,36,0.08);
+            font-family: serif;
+            line-height: 1;
+            font-style: normal;
+        }
+        .quote-author {
+            font-size: 13px;
+            font-family: 'Montserrat', sans-serif;
+            font-style: normal;
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-top: 45px;
+            display: block;
+        }
+
+        /* ===== LISTA ESTILIZADA ===== */
+        .fancy-list { list-style: none; padding: 0; }
+        .fancy-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 24px;
+            font-size: 24px;
+            color: var(--text-body);
+            line-height: 1.3;
+        }
+        .fancy-list li .icon { color: var(--gold); margin-top: 3px; flex-shrink: 0; font-size: 20px; }
+
+        /* ===== GLASS PANEL ===== */
+        .glass-panel {
+            background: rgba(15,23,42,0.55);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 35px 40px;
+        }
+
+        /* ===== BADGE ===== */
+        .badge {
+            display: inline-block;
+            background: rgba(251,191,36,0.12);
+            border: 1px solid rgba(251,191,36,0.3);
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+
+        /* ===== HIGHLIGHT TEXT ===== */
+        .hl { color: var(--gold); font-weight: 700; }
+        .hl-glow { color: var(--gold); font-weight: 900; text-shadow: 0 0 30px rgba(251,191,36,0.5); }
+
+        /* ===== SEPARADOR ===== */
+        .divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+            border-radius: 2px;
+            margin: 30px auto;
+        }
+
+        /* ===== TYPEWRITER (portada) ===== */
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 4px;
+            height: 0.85em;
+            background: var(--gold);
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blinkCursor 1s step-end infinite;
+        }
+
+        /* ===== NAVEGACIÓN DE CAPÍTULOS ===== */
+        .chapter-nav {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 300;
+            background: rgba(2,6,23,0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 50px;
+            padding: 10px 20px;
+        }
+        .chapter-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .chapter-dot:hover { background: rgba(251,191,36,0.5); transform: scale(1.3); }
+        .chapter-dot.active {
+            background: var(--gold);
+            width: 28px;
+            border-radius: 4px;
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+        .slide-counter {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            padding: 0 6px;
+        }
+        .slide-counter span { color: var(--gold); }
+
+        /* ===== CONTROLES ===== */
+        .nav-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 36px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 300;
+        }
+        .nav-btn {
+            background: rgba(15,23,42,0.8);
+            border: 1px solid rgba(251,191,36,0.25);
+            color: var(--gold);
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(10px);
+        }
+        .nav-btn:hover { background: var(--gold); color: var(--bg-deep); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(251,191,36,0.35); }
+        .nav-btn:active { transform: scale(0.9); }
+        .nav-btn.fullscreen-btn { width: 42px; height: 42px; font-size: 16px; background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: var(--text-muted); }
+        .nav-btn.fullscreen-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-main); }
+
+        /* ===== RAYO DE LUZ (para slide de cita) ===== */
+        .light-rays {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .light-rays::before, .light-rays::after {
+            content: "";
+            position: absolute;
+            top: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 200%;
+            background: conic-gradient(from -10deg at 50% -10%, 
+                transparent 0deg, 
+                rgba(251,191,36,0.04) 20deg,
+                transparent 40deg,
+                transparent 60deg,
+                rgba(251,191,36,0.03) 80deg,
+                transparent 100deg,
+                transparent 140deg,
+                rgba(251,191,36,0.04) 160deg,
+                transparent 180deg
+            );
+        }
+        .light-rays::after {
+            animation: rotateRays 20s linear infinite;
+        }
+        @keyframes rotateRays { to { transform: translateX(-50%) rotate(360deg); } }
+
+        /* ===== SLIDE ESPECÍFICOS ===== */
+
+        /* Portada */
+        #slide0 {
+            background: #020617;
+            position: relative;
+            overflow: hidden;
+        }
+        .video-background {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 0.6;
+        }
+        .cover-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(15,23,42,0.3), rgba(2,6,23,0.85));
+            z-index: 1;
+        }
+        #slide0 .cover-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .cover-supertitle {
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            text-transform: uppercase;
+        }
+        #slide0 h1 { font-size: 90px; letter-spacing: -4px; line-height: 0.9; }
+        #slide0 .subtitle-line {
+            font-size: 22px;
+            font-weight: 300;
+            font-style: italic;
+            max-width: 750px;
+            color: #94a3b8;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        /* Cita Slide */
+        #slide8 {
+            background: linear-gradient(rgba(15,23,42,0.9), rgba(2,6,23,0.95)),
+                        url('https://images.unsplash.com/photo-1493246507139-91e8bef99c17?q=80&w=1920');
+            background-size: cover;
+        }
+
+        /* Cierre */
+        #slide11 {
+            background: radial-gradient(circle at 30% 50%, rgba(180,83,9,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 30%, rgba(251,191,36,0.08) 0%, transparent 40%),
+                        radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            text-align: center;
+        }
+
+        /* ===== ESCALADO RESPONSIVO ===== */
+        .scale-wrapper {
+            transform-origin: center center;
+        }
+
+        /* ===== PULSE DOT ANIMACIÓN ===== */
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(251,191,36,0); }
+        }
+        .pulse { animation: pulseGold 2s ease infinite; }
+
+        /* ===== TOOLTIP PARA PUNTOS NAV ===== */
+        .chapter-dot::after {
+            content: attr(data-title);
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(2,6,23,0.95);
+            border: 1px solid rgba(251,191,36,0.2);
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            padding: 5px 10px;
+            border-radius: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .chapter-dot:hover::after { opacity: 1; }
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: rgba(255,255,255,0.05);
+            z-index: 1000;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+            box-shadow: 0 0 15px var(--gold-glow);
+            transition: width 0.6s var(--transition-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nebula-bg">
+        <div class="nebula-blob blob-1"></div>
+        <div class="nebula-blob blob-2"></div>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+    <canvas id="particleCanvas"></canvas>
+
+<img src="https://i.imgur.com/dDYOrEm.png" class="logo-branding" alt="Logo">
+
+<div class="presentation-wrapper">
+    <div class="scale-wrapper" id="scaleWrapper">
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 0: PORTADA                           -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide active" id="slide0">
+            <video class="video-background" src="https://i.imgur.com/y7Rg6bs.mp4" autoplay loop muted playsinline></video>
+            <div class="cover-overlay"></div>
+            <div class="cover-content">
+                <div class="badge stagger-1">☩ Dominical Familiar</div>
+                <h1 class="stagger-2 shimmer">EL CÓDIGO DEL <br><span style="color:#fff; text-shadow: 0 0 40px rgba(255,255,255,0.2);">MILAGRO</span></h1>
+                <div class="divider stagger-3"></div>
+                <p class="subtitle-line stagger-4" id="typeTarget">&nbsp;</p>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 1: ABISMO                            -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide1">
+            <div class="slide-title">El Abismo de la Oscuridad</div>
+            <div class="two-column">
+                <div class="image-frame" style="height: 490px;">
+                    <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=1200" alt="Escalador">
+                </div>
+                <div class="glass-panel stagger-2">
+                    <p class="stagger-1">Subía solo hacia la cumbre. La ambición le hizo olvidar la hora y la noche lo devoró. En la oscuridad total, no veía ni sus manos.</p>
+                    <p class="stagger-2" style="margin-top:18px;">Un mal paso... y el vacío. En esos segundos de caída libre, toda su vida pasó por delante.</p>
+                    <p class="stagger-3" style="margin-top:18px; color: var(--gold); font-weight: 700; font-size: 32px;">¡EL TIRÓN!</p>
+                    <p class="stagger-4" style="margin-top: 12px;">El arnés lo frenó en seco. Quedó suspendido como un péndulo humano en el vacío.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 2: LA VOZ                            -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide2">
+            <div class="slide-title stagger-1">La Voz y la Cuerda</div>
+            <div class="two-column-r">
+                <div class="glass-panel stagger-2" style="display:flex; flex-direction:column; gap: 20px; justify-content:center; height: 430px;">
+                    <p class="stagger-1">Daba vueltas en el aire. Gritó con el alma:</p>
+                    <p class="stagger-2" style="font-weight:700; color: var(--text-main); font-size: 32px;">"¡Dios, ayúdame! ¡Sálvame!"</p>
+                    <p class="stagger-3">Una voz profunda rompió el silencio:</p>
+                    <p class="hl-glow stagger-4" style="font-size: 34px; line-height: 1.3;">"¿DE VERDAD CREES EN MÍ? ENTONCES CORTA LA CUERDA."</p>
+                </div>
+                <div class="image-frame stagger-3" style="height: 430px;">
+                    <img src="https://i.imgur.com/8rliG3T.jpeg" alt="Cuerda">
+                </div>
+            </div>
+            <p class="stagger-4" style="margin-top: auto; text-align: center; font-style: italic; color: var(--gold); font-size: 24px; padding-top: 20px;">
+                Al amanecer lo hallaron congelado… aferrado a la cuerda… a solo <strong>30 cm del suelo firme.</strong>
+            </p>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDES DE REFLEXIÓN (1-7)                   -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="reflection1">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/kORQZPg.jpeg" alt="Reflexión">
+            </div>
+        </div>
+        <div class="slide" id="reflection2">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/sCMVfvJ.jpeg" alt="Reflexión">
+            </div>
+        </div>
+        <div class="slide" id="reflection3">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/Ikf0wwC.jpeg" alt="Reflexión">
+            </div>
+        </div>
+        <div class="slide" id="reflection4">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/aKeNSYg.jpeg" alt="Reflexión">
+            </div>
+        </div>
+        <div class="slide" id="reflection5">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/PiYVFXu.jpeg" alt="Reflexión">
+            </div>
+        </div>
+        <div class="slide" id="reflection6">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/wWGLGi6.jpeg" alt="Reflexión">
+            </div>
+        </div>
+        <div class="slide" id="reflection7">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/vDojLm9.jpeg" alt="Reflexión">
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 3: EL ESCENARIO                      -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide3" style="background: linear-gradient(rgba(15,23,42,0.7),rgba(2,6,23,0.95)), url('https://images.unsplash.com/photo-1534088568595-a066f77cbc3d?q=80&w=1920'); background-size: cover; justify-content: center; align-items: center; text-align:center;">
+            <div class="badge stagger-1" style="font-size:12px; letter-spacing:6px;">I. PRIMER PUNTO</div>
+            <h2 class="stagger-2" style="font-size: 82px; font-weight: 900; color: var(--gold); line-height: 0.9; text-transform: uppercase; text-shadow: 0 0 60px rgba(251,191,36,0.3); margin-top: 10px;">El Escenario<br><span style="color: #fff; font-size: 56px;">del Caos</span></h2>
+            <div class="divider stagger-3"></div>
+            <p class="stagger-4" style="font-size: 34px; max-width: 820px; color: var(--text-muted);">¿Por qué los milagros suelen ocurrir cuando todo se está cayendo a pedazos?</p>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 4: EL SILENCIO                       -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide4">
+            <div class="slide-title stagger-1">El Silencio de Dios</div>
+            <div class="two-column">
+                <div style="display:flex; flex-direction:column; gap: 22px; justify-content: center;">
+                    <p class="stagger-2"><span class="hl">"El silencio de Dios no es ausencia,</span> es preparación".</p>
+                    <p class="stagger-3">A veces el cielo se queda callado para que puedas escuchar el latido de tu propia fe en medio del desierto.</p>
+                    <div class="verse-card stagger-4" onclick="toggleVerse(this)">
+                        <div class="verse-ref">Salmos 13:1</div>
+                        <div class="verse-body">"¿Hasta cuándo, Jehová? ¿Me olvidarás para siempre? ¿Hasta cuándo esconderás tu rostro de mí?"</div>
+                    </div>
+                </div>
+                <div class="image-frame stagger-2" style="height: 480px;">
+                    <img src="https://i.imgur.com/zJPZsTn.jpeg" alt="El Silencio de Dios">
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 5: ANATOMÍA                          -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide5">
+            <div class="slide-title stagger-1">Anatomía de la Espera</div>
+            <div class="tile-grid">
+                <div class="tile-card danger stagger-2" style="background: rgba(220,38,38,0.07); border-color: rgba(220,38,38,0.2);">
+                    <h3 style="color: #ef4444; text-transform: uppercase; letter-spacing: 3px;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:10px;"></i>El Problema</h3>
+                    <p style="font-size: 24px;">La lógica te dice que el tiempo se acabó. Los recursos se agotaron. Las puertas se cerraron con llave.</p>
+                </div>
+                <div class="tile-card success stagger-3" style="background: rgba(34,197,94,0.07); border-color: rgba(34,197,94,0.2);">
+                    <h3 style="color: #22c55e; text-transform: uppercase; letter-spacing: 3px;"><i class="fa-solid fa-star" style="margin-right:10px;"></i>La Promesa</h3>
+                    <p style="font-size: 24px;">Dios no usa calendario humano. Su especialidad son los "Lázaros" que ya huelen mal para el mundo.</p>
+                </div>
+            </div>
+            <div class="stagger-4" style="text-align: center; margin-top: 32px; padding: 22px; background: rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.12); border-radius: 14px;">
+                <p style="font-style: italic; color: var(--gold); font-size: 30px;">"Si tienes un plan B, no necesitas un milagro."</p>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 6: EL DESIERTO (NUEVO)               -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide6_new">
+            <div class="slide-title stagger-1">Escasez: El Vientre del Milagro</div>
+            <div class="two-column">
+                <div class="image-frame stagger-2" style="height: 480px;">
+                    <img src="https://i.imgur.com/yzynOk1.jpeg" alt="Desierto de la Fe">
+                </div>
+                <div class="glass-panel stagger-3" style="display:flex; flex-direction:column; gap: 22px; justify-content:center;">
+                    <p>El desierto no es para morir, es para que todo lo que no es de Dios en ti abandone tu vida.</p>
+                    <p class="hl-glow" style="font-size: 32px;">"En la escasez es donde se forja la abundancia del cielo."</p>
+                    <div class="verse-card stagger-4" onclick="toggleVerse(this)">
+                        <div class="verse-ref">Oseas 2:14</div>
+                        <div class="verse-body">"Pero he aquí que yo la atraeré y la llevaré al desierto, y hablaré a su corazón."</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 6: MOMENTO CERO                      -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide6">
+            <div class="slide-title stagger-1">El Momento Cero</div>
+            <div class="two-column">
+                <div style="text-align: center; padding: 20px;">
+                    <div class="number-highlight stagger-2">99.9%</div>
+                    <div class="number-sub stagger-3">Probabilidad de Fracaso</div>
+                    <div class="stagger-4" style="margin-top: 30px; padding: 18px 24px; background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.15); border-radius: 14px;">
+                        <p style="font-size: 22px; color: var(--text-muted);">Para el mundo, el caso está cerrado. Para Dios, recién comienza.</p>
+                    </div>
+                </div>
+                <div class="glass-panel" style="display:flex; flex-direction:column; gap: 22px; justify-content:center;">
+                    <h3 class="stagger-2" style="font-size: 38px; font-weight: 900; color: var(--text-main);">Donde termina el hombre</h3>
+                    <p class="stagger-3">El milagro necesita ese <span class="hl">0.1% de fe loca</span>, esa que no tiene sentido, para que el 100% de la gloria sea de Él.</p>
+                    <p class="stagger-4" style="font-weight: 700; color: var(--text-main); font-size: 32px;">Porque solo cuando tú ya no puedes, el mundo sabrá que fue <span class="hl-glow">ÉL quien lo hizo.</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 7: PEDRO                             -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide7">
+            <div class="slide-title stagger-1">Caminando sobre el Caos</div>
+            <div class="two-column">
+                <div style="display:flex; flex-direction:column; gap:22px; justify-content:center;">
+                    <p class="stagger-2">Pedro no caminó sobre agua cristalina en un <em>spa</em>. Caminó sobre olas que querían matarlo.</p>
+                    <p class="stagger-3" style="font-weight: 700; color: var(--gold); font-size: 32px; line-height: 1.3;">El milagro no quita la tormenta, te pone por encima de ella.</p>
+                    <div class="verse-card stagger-4" onclick="toggleVerse(this)">
+                        <div class="verse-ref">Mateo 14:29</div>
+                        <div class="verse-body">"Y él dijo: Ven. Y descendiendo Pedro de la barca, andaba sobre las aguas para ir a Jesús."</div>
+                    </div>
+                </div>
+                <div class="image-frame stagger-2" style="height: 480px;">
+                    <img src="https://i.imgur.com/vnxcyGw.jpeg" alt="Caminando sobre el Caos">
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 8: FRASE GEBEL                       -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide8">
+            <div class="light-rays"></div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:center; position:relative; z-index:2;">
+                <div class="quote-box">
+                    <span class="big-quote stagger-1">"</span>
+                    <div class="stagger-2">"Dios nunca llega tarde, pero tampoco tiene prisa por complacer tu impaciencia."</div>
+                    <span class="quote-author stagger-3">— Dante Gebel</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 9: RUTA DEL EXPECTANTE               -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide9">
+            <div class="slide-title stagger-1">La Ruta del Expectante</div>
+            <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; flex:1; align-items: center;">
+                <div>
+                    <h3 class="stagger-2" style="font-size: 20px; color: var(--text-muted); letter-spacing:2px; font-weight:400; text-transform:uppercase; margin-bottom: 32px;">¿Qué hacemos mientras esperamos?</h3>
+                    <ul class="fancy-list">
+                        <li class="stagger-3"><i class="fa-solid fa-check icon"></i><div><strong style="color: var(--text-main);">Mantener la confesión.</strong><br><span style="font-size:22px;">Tu boca declara lo que tu fe ve.</span></div></li>
+                        <li class="stagger-4"><i class="fa-solid fa-check icon"></i><div><strong style="color: var(--text-main);">Actuar en fe hoy.</strong><br><span style="font-size:22px;">Da el primer paso aunque no veas el camino.</span></div></li>
+                        <li class="stagger-4"><i class="fa-solid fa-check icon"></i><div><strong style="color: var(--text-main);">Adorar antes de ver.</strong><br><span style="font-size:22px;">La alabanza precede a la victoria.</span></div></li>
+                    </ul>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div class="verse-card stagger-3" onclick="toggleVerse(this)">
+                        <div class="verse-ref">Hebreos 11:1 — La Base</div>
+                        <div class="verse-body">"Es, pues, la fe la certeza de lo que se espera, la convicción de lo que no se ve."</div>
+                    </div>
+                    <div class="verse-card stagger-4" onclick="toggleVerse(this)">
+                        <div class="verse-ref">Marcos 11:24 — La Llave</div>
+                        <div class="verse-body">"Todo lo que pidiereis orando, creed que lo recibiréis, y os vendrá."</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 10: LAS 4 ESTACIONES                 -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide10">
+            <div class="slide-title stagger-1">Las 4 Estaciones</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 20px; flex: 1;">
+
+                <!-- CRISIS -->
+                <div class="stagger-2" style="background: rgba(220,38,38,0.07); border: 1px solid rgba(220,38,38,0.2); border-top: 4px solid #ef4444; border-radius: 18px; padding: 28px 32px; display:flex; align-items:center; gap: 28px;">
+                    <div style="font-size: 72px; font-weight: 900; color: rgba(220,38,38,0.3); line-height:1; flex-shrink:0; letter-spacing:-3px;">1</div>
+                    <div>
+                        <div style="font-size: 13px; font-weight:700; letter-spacing:5px; color:#ef4444; text-transform:uppercase; margin-bottom:10px;">La Crisis</div>
+                        <p style="font-size: 26px; color: var(--text-body); line-height: 1.35;">El quiebre necesario para que entre la luz de Dios.</p>
+                    </div>
+                </div>
+
+                <!-- ORACIÓN -->
+                <div class="stagger-3" style="background: rgba(59,130,246,0.07); border: 1px solid rgba(59,130,246,0.2); border-top: 4px solid #3b82f6; border-radius: 18px; padding: 28px 32px; display:flex; align-items:center; gap: 28px;">
+                    <div style="font-size: 72px; font-weight: 900; color: rgba(59,130,246,0.25); line-height:1; flex-shrink:0; letter-spacing:-3px;">2</div>
+                    <div>
+                        <div style="font-size: 13px; font-weight:700; letter-spacing:5px; color:#60a5fa; text-transform:uppercase; margin-bottom:10px;">La Oración</div>
+                        <p style="font-size: 26px; color: var(--text-body); line-height: 1.35;">El depósito en el banco del cielo que nunca falla.</p>
+                    </div>
+                </div>
+
+                <!-- SILENCIO -->
+                <div class="stagger-4" style="background: rgba(148,163,184,0.06); border: 1px solid rgba(148,163,184,0.15); border-top: 4px solid #64748b; border-radius: 18px; padding: 28px 32px; display:flex; align-items:center; gap: 28px;">
+                    <div style="font-size: 72px; font-weight: 900; color: rgba(148,163,184,0.2); line-height:1; flex-shrink:0; letter-spacing:-3px;">3</div>
+                    <div>
+                        <div style="font-size: 13px; font-weight:700; letter-spacing:5px; color:#94a3b8; text-transform:uppercase; margin-bottom:10px;">El Silencio</div>
+                        <p style="font-size: 26px; color: var(--text-body); line-height: 1.35;">La prueba de fuego que moldea tu paciencia.</p>
+                    </div>
+                </div>
+
+                <!-- GLORIA -->
+                <div class="stagger-4" style="background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.25); border-top: 4px solid var(--gold); border-radius: 18px; padding: 28px 32px; display:flex; align-items:center; gap: 28px; box-shadow: 0 0 30px rgba(251,191,36,0.08);">
+                    <div style="font-size: 72px; font-weight: 900; color: rgba(251,191,36,0.3); line-height:1; flex-shrink:0; letter-spacing:-3px; text-shadow: 0 0 20px rgba(251,191,36,0.3);">4</div>
+                    <div>
+                        <div style="font-size: 13px; font-weight:700; letter-spacing:5px; color:var(--gold); text-transform:uppercase; margin-bottom:10px;">✦ La Gloria</div>
+                        <p style="font-size: 26px; color: var(--text-main); line-height: 1.35; font-weight: 600;">Donde el mundo ve que Dios <span style="color:var(--gold);">te respaldó.</span></p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- SLIDE 11: CIERRE                           -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="slide" id="slide11">
+            <div class="light-rays" style="opacity:0.5;"></div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; position:relative; z-index:2;">
+                <h2 class="stagger-1" style="font-size: 100px; font-weight: 900; color: var(--text-main); text-shadow: 0 0 80px rgba(255,255,255,0.1);">¿ESTÁS LISTO?</h2>
+                <div class="divider stagger-2"></div>
+                <p class="stagger-3" style="font-size: 30px; max-width: 820px; margin: 0 auto; line-height: 1.5; color: var(--text-body);">El milagro no es una meta, es el comienzo de una nueva temporada con el Rey.</p>
+                <div class="stagger-4" style="margin-top: 40px; padding: 40px 60px; background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.2); border-radius: 20px; max-width: 850px;">
+                    <p style="color: var(--gold); font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: 5px; margin-bottom: 20px;">Hablemos en familia</p>
+                    <p style="font-size: 32px; font-weight: 900; color: var(--text-main); line-height: 1.35;">¿Qué gigante vamos a derribar hoy con nuestra fe? <br><span class="hl-glow">¡El Rey está en la casa!</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="reflection_final">
+            <div class="image-frame full-view" style="flex:1;">
+                <img src="https://i.imgur.com/jJC1Wpc.jpeg" alt="Reflexión Final">
+            </div>
+        </div>
+
+    </div><!-- /.scale-wrapper -->
+</div>
+
+<!-- ═══════════ NAVEGACIÓN ═══════════ -->
+<div class="chapter-nav" id="chapterNav">
+    <span class="slide-counter"><span id="currentNum">1</span> / <span id="totalNum">12</span></span>
+    <!-- puntos generados por JS -->
+</div>
+
+<div class="nav-controls">
+    <div class="nav-btn fullscreen-btn" id="fullscreenBtn" title="Pantalla completa"><i class="fa-solid fa-expand"></i></div>
+    <div class="nav-btn" id="prevBtn" title="Anterior"><i class="fa-solid fa-arrow-left"></i></div>
+    <div class="nav-btn" id="nextBtn" title="Siguiente"><i class="fa-solid fa-arrow-right"></i></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   PARTÍCULAS AMBIENTALES
+════════════════════════════════════════════ */
+(function() {
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    class Particle {
+        constructor() { this.reset(); }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 1.5 + 0.3;
+            this.speedX = (Math.random() - 0.5) * 0.3;
+            this.speedY = -Math.random() * 0.5 - 0.1;
+            this.opacity = Math.random() * 0.4 + 0.05;
+            this.life = Math.random() * 200 + 100;
+            this.age = 0;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.age++;
+            const progress = this.age / this.life;
+            this.currentOpacity = this.opacity * Math.sin(progress * Math.PI);
+            if (this.age >= this.life) this.reset();
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(251,191,36,${this.currentOpacity})`;
+            ctx.fill();
+        }
+    }
+
+    for (let i = 0; i < 80; i++) {
+        const p = new Particle();
+        p.age = Math.floor(Math.random() * p.life); // stagger
+        particles.push(p);
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+    }
+    animate();
+})();
+
+/* ════════════════════════════════════════════
+   TYPEWRITER (portada)
+════════════════════════════════════════════ */
+function startTypewriter() {
+    const el = document.getElementById('typeTarget');
+    if (!el) return;
+    const text = '"Donde termina tu lógica humana, comienza el diseño sobrenatural de Dios."';
+    let i = 0;
+    el.innerHTML = '<span class="typewriter-cursor"></span>';
+    const interval = setInterval(() => {
+        if (i < text.length) {
+            el.innerHTML = text.slice(0, i+1) + '<span class="typewriter-cursor"></span>';
+            i++;
+        } else {
+            el.innerHTML = text;
+            clearInterval(interval);
+        }
+    }, 35);
+}
+
+/* ════════════════════════════════════════════
+   ESCALADO RESPONSIVO
+════════════════════════════════════════════ */
+function scalePresentation() {
+    const wrapper = document.getElementById('scaleWrapper');
+    const W = 1280, H = 720;
+    const scaleX = window.innerWidth / W;
+    const scaleY = window.innerHeight / H;
+    const scale = Math.min(scaleX, scaleY) * 0.97;
+    wrapper.style.transform = `scale(${scale})`;
+    wrapper.style.width = W + 'px';
+    wrapper.style.height = H + 'px';
+}
+scalePresentation();
+window.addEventListener('resize', scalePresentation);
+
+/* ════════════════════════════════════════════
+   NAVEGACIÓN
+════════════════════════════════════════════ */
+(function() {
+    let currentSlide = 0;
+    let direction = 1;
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    const chapterNav = document.getElementById('chapterNav');
+    const currentNum = document.getElementById('currentNum');
+    const totalNumEl = document.getElementById('totalNum');
+
+    const slideTitles = [
+        'Portada','Abismo','La Cuerda',
+        'Reflexión 1','Reflexión 2','Reflexión 3','Reflexión 4','Reflexión 5','Reflexión 6','Reflexión 7',
+        'El Caos','Silencio','La Espera','Escasez','Momento Cero',
+        'Pedro','Frase Gebel','Espera Activa',
+        '4 Estaciones','Cierre','Reflexión Final'
+    ];
+
+    if (totalNumEl) totalNumEl.textContent = total;
+
+    // Generar puntos de navegación
+    slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'chapter-dot' + (i === 0 ? ' active' : '');
+        dot.setAttribute('data-title', slideTitles[i] || 'Slide ' + (i+1));
+        dot.addEventListener('click', () => {
+            direction = i > currentSlide ? 1 : -1;
+            goToSlide(i);
+        });
+        chapterNav.appendChild(dot);
+    });
+
+    function updateDots() {
+        document.querySelectorAll('.chapter-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentSlide);
+        });
+        if (currentNum) currentNum.textContent = currentSlide + 1;
+        
+        // Update progress bar
+        const progressBar = document.getElementById('progressBar');
+        if (progressBar) {
+            const progress = ((currentSlide + 1) / total) * 100;
+            progressBar.style.width = progress + '%';
+        }
+    }
+
+    function goToSlide(index) {
+        if (index === currentSlide) return;
+        
+        const oldSlide = slides[currentSlide];
+        const newSlide = slides[index];
+
+        // Trigger exit animation
+        oldSlide.classList.add('exit-animation');
+        
+        setTimeout(() => {
+            oldSlide.classList.remove('active', 'anim-right', 'anim-left', 'exit-animation');
+            currentSlide = index;
+            newSlide.classList.add('active');
+            newSlide.classList.remove('anim-right', 'anim-left', 'exit-animation');
+            void newSlide.offsetWidth; // reflow
+            newSlide.classList.add(direction >= 0 ? 'anim-right' : 'anim-left');
+            updateDots();
+
+            // Acciones especiales por slide
+            if (currentSlide === 0) startTypewriter();
+        }, 150); // Small delay for exit feel
+    }
+
+    function next() {
+        if (currentSlide < total - 1) { direction = 1; goToSlide(currentSlide + 1); }
+    }
+    function prev() {
+        if (currentSlide > 0) { direction = -1; goToSlide(currentSlide - 1); }
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', e => { e.stopPropagation(); next(); });
+    document.getElementById('prevBtn').addEventListener('click', e => { e.stopPropagation(); prev(); });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === ' ') next();
+        if (e.key === 'ArrowLeft') prev();
+    });
+
+    let tx = 0, ty = 0;
+    document.addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; ty = e.changedTouches[0].screenY; }, { passive: true });
+    document.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].screenX - tx;
+        const dy = e.changedTouches[0].screenY - ty;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+            if (dx < 0) next(); else prev();
+        }
+    }, { passive: true });
+
+    // Fullscreen
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(()=>{});
+            document.getElementById('fullscreenBtn').innerHTML = '<i class="fa-solid fa-compress"></i>';
+        } else {
+            document.exitFullscreen();
+            document.getElementById('fullscreenBtn').innerHTML = '<i class="fa-solid fa-expand"></i>';
+        }
+    });
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+            document.getElementById('fullscreenBtn').innerHTML = '<i class="fa-solid fa-expand"></i>';
+        }
+    });
+
+    // Init Liquid Mirror background
+    function initLiquidMirror() {
+        document.querySelectorAll('.image-frame.full-view').forEach(frame => {
+            const img = frame.querySelector('img');
+            if (img && img.src) {
+                frame.style.setProperty('--bg-url', `url('${img.src}')`);
+            }
+        });
+    }
+
+    // Init
+    initLiquidMirror();
+    updateDots();
+    startTypewriter();
+})();
+
+/* ════════════════════════════════════════════
+   VERSÍCULOS TOGGLE
+════════════════════════════════════════════ */
+function toggleVerse(card) {
+    const body = card.querySelector('.verse-body');
+    if (!body) return;
+    body.classList.toggle('open');
+}
+</script>
+</body>
+</html>
